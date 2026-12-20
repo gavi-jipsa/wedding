@@ -54,12 +54,13 @@ window.WEDDING = {
   thanksPhoto: "assets/img/thanks.jpg",   // 맨 아래 '감사합니다' 위 작은 사진
   mapImage: "assets/img/map.png", // 예식장 공식 약도 이미지를 넣으면 이걸 사용 (없으면 그려둔 약도 표시)
 
-  // 갤러리 — 첫 번째가 메인 샷. 파일만 넣으면 됩니다 (10~12장)
+  // 갤러리 — 15장 (사진 원본: 모청사진_final)
   gallery: [
     "assets/img/gallery-01.jpg", "assets/img/gallery-02.jpg", "assets/img/gallery-03.jpg",
     "assets/img/gallery-04.jpg", "assets/img/gallery-05.jpg", "assets/img/gallery-06.jpg",
     "assets/img/gallery-07.jpg", "assets/img/gallery-08.jpg", "assets/img/gallery-09.jpg",
-    "assets/img/gallery-10.jpg", "assets/img/gallery-11.jpg", "assets/img/gallery-12.jpg"
+    "assets/img/gallery-10.jpg", "assets/img/gallery-11.jpg", "assets/img/gallery-12.jpg",
+    "assets/img/gallery-13.jpg", "assets/img/gallery-14.jpg", "assets/img/gallery-15.jpg"
   ],
 
   // 마음 전하실 곳
