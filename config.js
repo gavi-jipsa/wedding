@@ -83,7 +83,7 @@ window.WEDDING = {
   kakao: {
     jsKey: "",
     shareImage: "assets/img/share-800x1200.jpg", // 세로형 800×1200
-    title: "김재현 ♥ 이지현 결혼합니다",
+    title: "김재현 & 이지현 결혼합니다",
     description: "2027년 2월 27일 토요일 오후 1시 30분\n더컨벤션 송파문정 그랜드볼룸"
   }
 };
