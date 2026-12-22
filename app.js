@@ -145,6 +145,8 @@ function initGallery() {
   const slides = $$(".gal-slide", track);
   slides.forEach((s, i) => {
     setImg($("img", s), list[i], pad(i + 1));
+    const fx = (C.galleryFocus || {})[i + 1];
+    if (fx) $("img", s).style.objectPosition = `${fx} 50%`;
     s.addEventListener("click", () => openViewer(i));
   });
 

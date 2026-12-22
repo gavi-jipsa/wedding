@@ -63,6 +63,8 @@ window.WEDDING = {
     "assets/img/gallery-10.jpg", "assets/img/gallery-11.jpg", "assets/img/gallery-12.jpg",
     "assets/img/gallery-13.jpg", "assets/img/gallery-14.jpg", "assets/img/gallery-15.jpg"
   ],
+  // 앨범에서 잘려 보이는 사진의 가로 위치 (번호: 0% 왼쪽 ~ 50% 가운데 ~ 100% 오른쪽)
+  galleryFocus: { 15: "28%" },
 
   // 마음 전하실 곳
   // 계좌를 뺄 분은 줄을 지우고, 전화번호(tel)를 비워두면 전화·문자 버튼이 안 보입니다
