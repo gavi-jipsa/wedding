@@ -137,7 +137,7 @@ function initCalendar() {
   setInterval(tick, 60000);
 }
 
-/* ---------- 4. gallery : 가로 스와이프 + 크게 보기(핀치 줌) ---------- */
+/* ---------- 4. gallery : 가로 스와이프 ---------- */
 function initGallery() {
   const list = C.gallery, n = list.length;
   const track = $("#galTrack");
@@ -147,7 +147,6 @@ function initGallery() {
     setImg($("img", s), list[i], pad(i + 1));
     const fx = (C.galleryFocus || {})[i + 1];
     if (fx) $("img", s).style.objectPosition = `${fx} 50%`;
-    s.addEventListener("click", () => openViewer(i));
   });
 
   const current = (tr, items) => {
@@ -164,127 +163,6 @@ function initGallery() {
   };
   track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
   update();
-
-  /* --- viewer --- */
-  const viewer = $("#viewer"), vt = $("#vwTrack"), vc = $("#vwCount");
-  let built = false, zooms = [];
-
-  function build() {
-    vt.innerHTML = list.map(() => `<div class="vw-slide"><img alt="" /></div>`).join("");
-    $$(".vw-slide", vt).forEach((slide, i) => {
-      const img = $("img", slide);
-      setImg(img, list[i], pad(i + 1));
-      zooms.push(attachZoom(slide, img));
-    });
-    vt.addEventListener("scroll", () => requestAnimationFrame(() => {
-      const i = Math.round(vt.scrollLeft / (vt.clientWidth || 1));
-      vc.textContent = `${pad(i + 1)} / ${pad(n)}`;
-    }), { passive: true });
-    built = true;
-  }
-
-  function openViewer(i) {
-    if (!built) build();
-    zooms.forEach((z) => z.reset());
-    viewer.classList.add("open");
-    viewer.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    vt.style.scrollBehavior = "auto";
-    vt.scrollLeft = i * vt.clientWidth;
-    vc.textContent = `${pad(i + 1)} / ${pad(n)}`;
-  }
-  function closeViewer() {
-    const i = Math.round(vt.scrollLeft / (vt.clientWidth || 1));
-    viewer.classList.remove("open");
-    viewer.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    // 보던 사진 위치로 본문 갤러리도 맞춰줌
-    const s = slides[i];
-    if (s) track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: "auto" });
-  }
-  $("#vwClose").addEventListener("click", closeViewer);
-  document.addEventListener("keydown", (e) => {
-    if (!viewer.classList.contains("open")) return;
-    if (e.key === "Escape") closeViewer();
-    if (e.key === "ArrowRight") vt.scrollBy({ left: vt.clientWidth, behavior: "smooth" });
-    if (e.key === "ArrowLeft") vt.scrollBy({ left: -vt.clientWidth, behavior: "smooth" });
-  });
-
-  /* 두 손가락 핀치 줌 · 더블탭 줌 · 확대 중 드래그 이동 */
-  function attachZoom(slide, img) {
-    let s = 1, x = 0, y = 0, g = null, lastTap = 0, moved = false;
-    const MAX = 4;
-    const apply = (anim) => {
-      img.style.transition = anim ? "transform .28s ease" : "none";
-      img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
-      slide.classList.toggle("zoomed", s > 1.01);
-      vt.style.overflowX = s > 1.01 ? "hidden" : "auto";
-    };
-    const clamp = () => {
-      const mx = Math.max(0, (img.offsetWidth * s - slide.clientWidth) / 2);
-      const my = Math.max(0, (img.offsetHeight * s - slide.clientHeight) / 2);
-      x = Math.min(mx, Math.max(-mx, x));
-      y = Math.min(my, Math.max(-my, y));
-    };
-    const reset = (anim) => { s = 1; x = 0; y = 0; apply(anim); };
-    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const toggle = (cx, cy) => {
-      if (s > 1.01) return reset(true);
-      const r = slide.getBoundingClientRect();
-      s = 2.5;
-      x = (r.left + r.width / 2 - cx) * (s - 1);
-      y = (r.top + r.height / 2 - cy) * (s - 1);
-      clamp(); apply(true);
-    };
-
-    slide.addEventListener("touchstart", (e) => {
-      moved = false;
-      if (e.touches.length === 2) g = { pinch: true, d: dist(e.touches), s, x, y };
-      else if (e.touches.length === 1) g = { px: e.touches[0].clientX, py: e.touches[0].clientY, x, y };
-    }, { passive: true });
-
-    slide.addEventListener("touchmove", (e) => {
-      if (!g) return;
-      if (e.touches.length === 2) {
-        if (!g.pinch) g = { pinch: true, d: dist(e.touches), s, x, y };
-        e.preventDefault();
-        const ns = Math.min(MAX, Math.max(1, g.s * dist(e.touches) / g.d));
-        x = g.x * (ns / g.s); y = g.y * (ns / g.s); s = ns;
-        clamp(); apply(false); moved = true;
-      } else if (e.touches.length === 1 && !g.pinch && s > 1.01) {
-        e.preventDefault();
-        x = g.x + e.touches[0].clientX - g.px;
-        y = g.y + e.touches[0].clientY - g.py;
-        clamp(); apply(false); moved = true;
-      } else if (e.touches.length === 1 && !g.pinch) {
-        if (Math.abs(e.touches[0].clientX - g.px) > 8 || Math.abs(e.touches[0].clientY - g.py) > 8) moved = true;
-      }
-    }, { passive: false });
-
-    slide.addEventListener("touchend", (e) => {
-      if (e.touches.length === 1) { g = { px: e.touches[0].clientX, py: e.touches[0].clientY, x, y }; return; }
-      if (e.touches.length > 0) return;
-      if (s < 1.06) reset(true);
-      if (!moved && e.changedTouches.length === 1) {
-        const now = Date.now(), t = e.changedTouches[0];
-        if (now - lastTap < 300) { e.preventDefault(); toggle(t.clientX, t.clientY); lastTap = 0; }
-        else lastTap = now;
-      }
-      g = null;
-    });
-
-    // 데스크톱: 더블클릭 / Ctrl+휠 · 트랙패드 핀치
-    slide.addEventListener("dblclick", (e) => toggle(e.clientX, e.clientY));
-    slide.addEventListener("wheel", (e) => {
-      if (!e.ctrlKey && s <= 1.01) return;
-      e.preventDefault();
-      s = Math.min(MAX, Math.max(1, s * (e.deltaY < 0 ? 1.12 : 0.89)));
-      if (s <= 1.01) return reset(true);
-      clamp(); apply(false);
-    }, { passive: false });
-
-    return { reset: () => reset(false) };
-  }
 }
 
 /* ---------- 5. location + weather ---------- */

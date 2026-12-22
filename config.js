@@ -13,7 +13,7 @@ window.WEDDING = {
   // 첫 장 큰 사진 — 세로형 권장 (3:4)
   heroPhoto: "assets/img/main.jpg",
   // 첫 장 이름 사이 기호: "sketch" 손그림 하트 / "heart" 하트 / "ring" 반지 / "flower" 꽃 / "amp" & / "infinity" 무한
-  nameMark: "sketch",
+  nameMark: "amp",
   // 첫 장 사진 위 두 줄 문구
   heroKicker: "다섯 번의 봄을 지나",          // 2021년 11월 1일부터 함께한 봄: 22·23·24·25·26년
   heroLine: "여섯 번째 봄의 시작에서",
