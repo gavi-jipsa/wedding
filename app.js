@@ -378,7 +378,14 @@ function initMap(v) {
   };
   let timer;
   window.navermap_authFailure = fallback;
-  window.__naverMapReady = () => { try { draw(); } catch { fallback(); } };
+  // 네이버가 준비 신호를 실제 준비보다 먼저 보내는 경우가 있어, 쓸 수 있을 때까지 기다렸다가 한 번만 그림
+  let drawn = false;
+  window.__naverMapReady = () => {
+    if (drawn || failed) return;
+    if (!window.naver?.maps?.Map) return void setTimeout(window.__naverMapReady, 50);
+    drawn = true;
+    try { draw(); } catch { fallback(); }
+  };
 
   card.classList.add("live");
   // 지도 근처까지 내려왔을 때만 불러옴
