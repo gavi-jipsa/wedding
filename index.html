@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" />  <link rel="stylesheet" href="style.css?v=1222s" />
+  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" />  <link rel="stylesheet" href="style.css?v=1222u" />
 </head>
 <body>
 <main class="page">
@@ -111,8 +111,17 @@
     <div class="btn-row rv">
       <button class="btn btn-fill" id="kakaoShareBtn" hidden>카카오톡으로 전하기</button>
     </div>
+    <p class="bgm-credit" id="bgmCredit" hidden></p>
   </footer>
 </main>
+
+<!-- 배경음악 켜기/끄기 (오른쪽 위) -->
+<div class="float-btns float-top" id="bgmWrap" hidden>
+  <button class="float-btn" id="bgmBtn" type="button" aria-pressed="false">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="7.300" cy="17.800" rx="3" ry="2.400"/><ellipse cx="17.300" cy="15.800" rx="3" ry="2.400"/></g><path d="M10.200 17.800V6.600l10-2v11.200" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/><path class="slash" d="M4 3.500 20.500 21" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg></i>
+    <span id="bgmLabel">음악 켜기</span>
+  </button>
+</div>
 
 <!-- 항상 떠 있는 버튼 -->
 <div class="float-btns">
@@ -135,8 +144,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=1222s"></script>
+<script src="config.js?v=1222u"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
-<script type="module" src="app.js?v=1222s"></script>
+<script type="module" src="app.js?v=1222u"></script>
 </body>
 </html>

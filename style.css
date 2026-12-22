@@ -278,6 +278,11 @@ a { color: inherit; text-decoration: none; }
 .float-btns { position: fixed; z-index: 20; right: max(16px, calc(50vw - 240px + 16px)); bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; transition: opacity .6s; }
 body:has(.hero:not(.open)) .float-btns { opacity: 0; pointer-events: none; }   /* 처음 손그림 화면에서는 숨김 */
 .float-btn { display: grid; justify-items: center; align-content: center; gap: 2px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: rgba(253,252,248,.55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); color: var(--accent); box-shadow: 0 1px 8px rgba(60,55,45,.14); cursor: pointer; transition: transform .15s; }   /* .55 = 배경 진하기 (0 투명 ~ 1 불투명) */
+.float-top { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
+.float-btns[hidden] { display: none; }
+#bgmBtn[aria-pressed="true"] .slash { display: none; }
+.bgm-credit { margin-top: 44px; font-size: 11px; line-height: 1.7; color: #8f897d; }
+.bgm-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .float-btn:active { transform: scale(.94); }
 .float-btn i { display: block; }
 .float-btn svg { display: block; width: 18px; height: 18px; }

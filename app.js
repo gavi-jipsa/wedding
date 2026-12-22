@@ -425,6 +425,46 @@ function initShare() {
   });
 }
 
+/* ---------- 배경음악 (자동 재생 · 버튼으로 끄기) ---------- */
+function initBgm() {
+  const b = C.bgm;
+  if (!b || !b.file) return;
+  const btn = $("#bgmBtn"), audio = new Audio();
+  audio.preload = "auto"; audio.loop = true; audio.src = b.file;
+  const show = (on) => {
+    btn.setAttribute("aria-pressed", on);
+    $("#bgmLabel").textContent = on ? "음악 끄기" : "음악 켜기";
+  };
+  audio.addEventListener("play", () => show(true));
+  audio.addEventListener("pause", () => show(false));
+  btn.addEventListener("click", () => {
+    stopWaiting();
+    if (!audio.paused) return audio.pause();
+    audio.play().catch(() => toast("음악을 재생할 수 없어요"));
+  });
+
+  // 들어오자마자 재생. 브라우저가 막으면(대부분의 휴대폰) 화면을 처음 터치할 때 재생
+  const TAPS = ["touchend", "click", "keydown"];
+  const onTap = (e) => {
+    if (btn.contains(e.target)) return;          // 음악 버튼은 위에서 따로 처리
+    audio.play().then(stopWaiting).catch(() => {});
+  };
+  function stopWaiting() { TAPS.forEach((t) => document.removeEventListener(t, onTap, true)); }
+  TAPS.forEach((t) => document.addEventListener(t, onTap, true));
+  audio.play().then(stopWaiting).catch(() => {});
+
+  // 다른 앱·탭으로 나가면 멈추고, 돌아오면 이어서 재생
+  let resume = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { resume = !audio.paused; audio.pause(); }
+    else if (resume) { resume = false; audio.play().catch(() => {}); }
+  });
+  $("#bgmWrap").hidden = false;
+  const cr = $("#bgmCredit");
+  cr.innerHTML = `${b.credit.map(esc).join("<br />")}<br /><a href="${esc(b.creditUrl)}" target="_blank" rel="noopener">Official Video Link</a>`;
+  cr.hidden = false;
+}
+
 /* ---------- 스크롤 등장 애니메이션 (섹션 안에서 차례로) ---------- */
 function initReveal() {
   $$(".sec").forEach((sec) => $$(".rv", sec).forEach((el, i) => el.style.setProperty("--d", Math.min(i, 6) * 0.12 + "s")));
@@ -442,4 +482,5 @@ initLocation();
 initAccounts();
 initThanks();
 initShare();
+initBgm();
 initReveal();

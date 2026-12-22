@@ -10,6 +10,12 @@ window.WEDDING = {
 
   // 처음 손그림 표지가 보이는 시간(초) — 누르면 바로 넘어감
   coverSeconds: 2,
+  // 배경음악 — file 을 "" 로 비우면 음악 버튼과 출처가 함께 사라집니다. 이 곡은 출처 표기가 필수라 credit 은 지우지 마세요
+  bgm: {
+    file: "assets/audio/ujabes-rural-life.mp3",
+    credit: ["Song : Ujabes - Rural Life", "Music provided by Ujabes of RAUMI"],
+    creditUrl: "https://youtu.be/0DbEjphS31E"
+  },
   // 첫 장 큰 사진 — 세로형 권장 (3:4)
   heroPhoto: "assets/img/main.jpg",
   // 첫 장 이름 사이 기호: "sketch" 손그림 하트 / "heart" 하트 / "ring" 반지 / "flower" 꽃 / "amp" & / "infinity" 무한
