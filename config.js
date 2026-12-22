@@ -52,7 +52,7 @@ window.WEDDING = {
       { label: "자가용", text: "내비게이션 ‘송파대로 155’ 또는 ‘더컨벤션 송파문정’\n건물 내 주차장 이용" }
     ]
   },
-  thanksPhoto: "assets/img/thanks.jpg",   // 맨 아래 '감사합니다' 위 작은 사진
+  thanksPhoto: "assets/img/thanks-full.jpg",   // 맨 아래 '감사합니다' 위 작은 사진
   mapImage: "assets/img/map.png", // 네이버 지도를 못 불러올 때 대신 보여줄 약도
 
   // 갤러리 — 15장 (사진 원본: 모청사진_final)
