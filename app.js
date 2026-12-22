@@ -370,7 +370,7 @@ function initMap(v) {
     const map = new N.Map(box, { center: pos, zoom: 16, minZoom: 10, scaleControl: false, mapDataControl: false });
     new N.Marker({
       position: pos, map, title: v.name,
-      icon: { content: `<div class="map-pin"><b>${esc(v.name)}</b><i></i></div>`, anchor: new N.Point(0, 0) }
+      icon: { content: `<div class="map-pin"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 1C9.500 1 1 9.400 1 19.800 1 33.500 20 51 20 51s19-17.500 19-31.200C39 9.400 30.500 1 20 1Z" fill="#e5383b" stroke="#fff" stroke-width="2"/><circle cx="20" cy="19.500" r="7" fill="#fff"/></svg></div>`, anchor: new N.Point(0, 0) }
     });
     // 스크롤하다 지도가 움직이지 않도록 덮어두고, 누르면 풀림 / 화면에서 벗어나면 다시 잠김
     guard.addEventListener("click", () => card.classList.add("free"));
