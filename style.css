@@ -220,7 +220,7 @@ a { color: inherit; text-decoration: none; }
 .gallery { padding-left: 0; padding-right: 0; }
 .gal-track { display: flex; gap: 12px; margin-top: 40px; padding: 0 10% 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .gal-track::-webkit-scrollbar { display: none; }
-.gal-slide { flex: 0 0 100%; scroll-snap-align: center; transition: transform .5s ease, opacity .5s ease; transform: scale(.94); opacity: .45; }
+.gal-slide { flex: 0 0 100%; scroll-snap-align: center; cursor: pointer; touch-action: pan-x pan-y; transition: transform .5s ease, opacity .5s ease; transform: scale(.94); opacity: .45; }
 .gal-slide.on { transform: none; opacity: 1; }
 .gal-slide .ph { aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; background: var(--card); }
 .gal-slide img { width: 100%; height: 100%; object-fit: cover; }
@@ -229,7 +229,15 @@ a { color: inherit; text-decoration: none; }
 .gal-bar { flex: 1; height: 1px; background: var(--line); position: relative; }
 .gal-bar i { position: absolute; left: 0; top: -.5px; height: 2px; width: 8%; background: var(--accent); transition: width .35s ease; }
 
-/* 크게 보기 */
+/* 크게 보기 (touch-action: pan-x = 넘기기만 되고 확대는 안 됨) */
+.viewer { position: fixed; inset: 0; z-index: 50; background: #050505; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s linear .35s; }
+.viewer.open { opacity: 1; visibility: visible; transition: opacity .35s; }
+.vw-track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.vw-track::-webkit-scrollbar { display: none; }
+.vw-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; overflow: hidden; touch-action: pan-x; }
+.vw-slide img { max-width: 100%; max-height: 100svh; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.vw-count { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 14px; letter-spacing: .16em; color: #f2efe6; pointer-events: none; text-shadow: 0 1px 6px #000; }
+.x-btn { position: absolute; top: 14px; right: 14px; z-index: 3; width: 42px; height: 42px; border-radius: 50%; font-size: 15px; background: rgba(242,239,230,.14); color: #f2efe6; }
 
 /* ---------- 6. 마음 전하실 곳 ---------- */
 .acc { margin-top: 12px; text-align: left; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
@@ -265,6 +273,15 @@ a { color: inherit; text-decoration: none; }
 .thanks { margin-top: 34px; font-family: var(--title); font-size: 24px; font-weight: 400; letter-spacing: .34em; margin-right: -.34em; }
 .sign { margin-top: 20px; font-family: var(--serif); font-size: 15px; }
 .copy { margin-top: 52px; color: var(--muted); font-size: 12.5px; letter-spacing: .3em; text-indent: .3em; }
+
+/* 오른쪽 아래에 항상 떠 있는 버튼 (맨 위로 · 공유하기) */
+.float-btns { position: fixed; z-index: 20; right: max(16px, calc(50vw - 240px + 16px)); bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; transition: opacity .6s; }
+body:has(.hero:not(.open)) .float-btns { opacity: 0; pointer-events: none; }   /* 처음 손그림 화면에서는 숨김 */
+.float-btn { display: grid; justify-items: center; align-content: center; gap: 2px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: rgba(253,252,248,.55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); color: var(--accent); box-shadow: 0 1px 8px rgba(60,55,45,.14); cursor: pointer; transition: transform .15s; }   /* .55 = 배경 진하기 (0 투명 ~ 1 불투명) */
+.float-btn:active { transform: scale(.94); }
+.float-btn i { display: block; }
+.float-btn svg { display: block; width: 18px; height: 18px; }
+.float-btn span { font-size: 9.5px; line-height: 1.1; letter-spacing: -.02em; color: #57524a; }
 
 .toast { position: fixed; left: 50%; bottom: 40px; transform: translate(-50%, 20px); background: var(--ink); color: var(--bg); padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 500; opacity: 0; transition: all .3s; z-index: 99; pointer-events: none; white-space: nowrap; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }

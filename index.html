@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" />  <link rel="stylesheet" href="style.css?v=1222l" />
+  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" />  <link rel="stylesheet" href="style.css?v=1222p" />
 </head>
 <body>
 <main class="page">
@@ -110,15 +110,33 @@
     <p class="sign rv">김재현 · 이지현 드림</p>
     <div class="btn-row rv">
       <button class="btn btn-fill" id="kakaoShareBtn" hidden>카카오톡으로 전하기</button>
-      <button class="btn" id="copyLinkBtn">청첩장 주소 복사</button>
     </div>
   </footer>
 </main>
 
+<!-- 항상 떠 있는 버튼 -->
+<div class="float-btns">
+  <button class="float-btn" id="toTopBtn" type="button" aria-label="맨 위로">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.500 14.800 6.500-6.300 6.500 6.300" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+    <span>맨 위로</span>
+  </button>
+  <button class="float-btn" id="shareBtn" type="button" aria-label="공유하기">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.200 10.800 15.800 6.700M8.200 13.200l7.600 4.100" fill="none" stroke="currentColor" stroke-width="1.800"/><g fill="currentColor"><circle cx="6" cy="12" r="2.900"/><circle cx="18" cy="5.600" r="2.900"/><circle cx="18" cy="18.400" r="2.900"/></g></svg></i>
+    <span>공유하기</span>
+  </button>
+</div>
+
+<!-- 사진 크게 보기 -->
+<div class="viewer" id="viewer" aria-hidden="true">
+  <button class="x-btn" id="vwClose" aria-label="닫기">✕</button>
+  <div class="vw-track" id="vwTrack"></div>
+  <div class="vw-count" id="vwCount"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=1222l"></script>
+<script src="config.js?v=1222p"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
-<script type="module" src="app.js?v=1222l"></script>
+<script type="module" src="app.js?v=1222p"></script>
 </body>
 </html>

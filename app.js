@@ -147,6 +147,7 @@ function initGallery() {
     setImg($("img", s), list[i], pad(i + 1));
     const fx = (C.galleryFocus || {})[i + 1];
     if (fx) $("img", s).style.objectPosition = `${fx} 50%`;
+    s.addEventListener("click", () => openViewer(i));
   });
 
   const current = (tr, items) => {
@@ -163,6 +164,52 @@ function initGallery() {
   };
   track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
   update();
+
+  /* --- viewer: 전체 화면으로 보기만 (손가락 확대는 막음) --- */
+  const viewer = $("#viewer"), vt = $("#vwTrack"), vc = $("#vwCount");
+  let built = false;
+
+  function build() {
+    vt.innerHTML = list.map(() => `<div class="vw-slide"><img alt="" /></div>`).join("");
+    $$(".vw-slide", vt).forEach((slide, i) => {
+      const img = $("img", slide);
+      setImg(img, list[i], pad(i + 1));
+    });
+    vt.addEventListener("scroll", () => requestAnimationFrame(() => {
+      const i = Math.round(vt.scrollLeft / (vt.clientWidth || 1));
+      vc.textContent = `${pad(i + 1)} / ${pad(n)}`;
+    }), { passive: true });
+    built = true;
+  }
+
+  function openViewer(i) {
+    if (!built) build();
+    viewer.classList.add("open");
+    viewer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    vt.style.scrollBehavior = "auto";
+    vt.scrollLeft = i * vt.clientWidth;
+    vc.textContent = `${pad(i + 1)} / ${pad(n)}`;
+  }
+  function closeViewer() {
+    const i = Math.round(vt.scrollLeft / (vt.clientWidth || 1));
+    viewer.classList.remove("open");
+    viewer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    // 보던 사진 위치로 본문 갤러리도 맞춰줌
+    const s = slides[i];
+    if (s) track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: "auto" });
+  }
+  $("#vwClose").addEventListener("click", closeViewer);
+  document.addEventListener("keydown", (e) => {
+    if (!viewer.classList.contains("open")) return;
+    if (e.key === "Escape") closeViewer();
+    if (e.key === "ArrowRight") vt.scrollBy({ left: vt.clientWidth, behavior: "smooth" });
+    if (e.key === "ArrowLeft") vt.scrollBy({ left: -vt.clientWidth, behavior: "smooth" });
+  });
+  // 아이폰은 touch-action만으로 안 막히는 경우가 있어 한 번 더 막음
+  ["gesturestart", "gesturechange"].forEach((t) => viewer.addEventListener(t, (e) => e.preventDefault()));
+  viewer.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 }
 
 /* ---------- 5. location + weather ---------- */
@@ -344,7 +391,17 @@ function initThanks() {
 /* ---------- 9. footer ---------- */
 function initShare() {
   const pageUrl = location.href.split("#")[0];
-  $("#copyLinkBtn").addEventListener("click", async () => { await copyText(pageUrl); toast("청첩장 주소가 복사되었습니다"); });
+  $("#toTopBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  // 휴대폰 공유창(카톡·문자 등)을 열고, 지원하지 않는 브라우저면 주소를 복사
+  $("#shareBtn").addEventListener("click", async () => {
+    const url = location.origin + location.pathname;
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, url }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    await copyText(url);
+    toast("청첩장 주소가 복사되었습니다");
+  });
 
   $("#kakaoShareBtn").hidden = !C.kakao.jsKey;   // 카카오 키를 넣었을 때만 버튼 표시
   $("#kakaoShareBtn").addEventListener("click", () => {
