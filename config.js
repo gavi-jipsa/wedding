@@ -36,8 +36,9 @@ window.WEDDING = {
     address: "서울 송파구 송파대로 155",
     building: "NH송파농협 11–13층",
     tel: "02-6418-5000",
-    lat: 37.4840,                                // 날씨 조회용 좌표
-    lng: 127.1232,
+    lat: 37.4839844,                             // 지도 핀·날씨 조회용 좌표
+    lng: 127.1227793,
+    naverMapKey: "p7sgdelpj9",                   // 네이버 지도 Client ID (비우면 약도 이미지로 표시)
     kakaoMap: "https://map.kakao.com/link/search/더컨벤션 송파문정",
     naverMap: "https://map.naver.com/p/search/더컨벤션 송파문정",
     transport: [
@@ -52,7 +53,7 @@ window.WEDDING = {
     ]
   },
   thanksPhoto: "assets/img/thanks.jpg",   // 맨 아래 '감사합니다' 위 작은 사진
-  mapImage: "assets/img/map.png", // 예식장 공식 약도 이미지를 넣으면 이걸 사용 (없으면 그려둔 약도 표시)
+  mapImage: "assets/img/map.png", // 네이버 지도를 못 불러올 때 대신 보여줄 약도
 
   // 갤러리 — 15장 (사진 원본: 모청사진_final)
   gallery: [
@@ -64,28 +65,23 @@ window.WEDDING = {
   ],
 
   // 마음 전하실 곳
+  // 계좌를 뺄 분은 줄을 지우고, 전화번호(tel)를 비워두면 전화·문자 버튼이 안 보입니다
   accounts: {
     groom: [
-      { role: "신랑", name: "김재현", tel: "010-0000-0000", bank: "국민은행", account: "000000-00-000000" },
-      { role: "아버지", name: "김영태", tel: "010-0000-0000", bank: "신한은행", account: "110-000-000000" },
-      { role: "어머니", name: "장서우", tel: "010-0000-0000", bank: "우리은행", account: "1002-000-000000" }
+      { role: "신랑", name: "김재현", tel: "", bank: "국민은행", account: "649701-01-241473" },
+      { role: "아버지", name: "김영태", tel: "", bank: "우리은행", account: "057-016359-12-001" }
     ],
     bride: [
-      { role: "신부", name: "이지현", tel: "010-0000-0000", bank: "카카오뱅크", account: "3333-00-0000000" },
-      { role: "아버지", name: "이상화", tel: "010-0000-0000", bank: "농협", account: "000-0000-0000-00" },
-      { role: "어머니", name: "오은경", tel: "010-0000-0000", bank: "하나은행", account: "000-000000-00000" }
+      { role: "신부", name: "이지현", tel: "", bank: "우리은행", account: "1002-448-896506" },
+      { role: "아버지", name: "이상화", tel: "", bank: "우리은행", account: "1002-731-165418" }
     ]
   },
-
-  // (선택) 하객이 찍은 사진을 올려주는 구글 포토 공유앨범 링크 — 비워두면 그 섹션이 안 보입니다
-  googlePhotosUrl: "",
 
   // (선택) 카카오톡 공유 카드 — jsKey를 비워두면 버튼이 안 보이고 '주소 복사'만 남습니다
   kakao: {
     jsKey: "",
     shareImage: "assets/img/share-800x1200.jpg", // 세로형 800×1200
     title: "김재현 ♥ 이지현 결혼합니다",
-    description: "2027년 2월 27일 토요일 오후 1시 30분\n더컨벤션 송파문정 그랜드볼룸",
-    snapButtonPath: "#photoshare"               // '게스트스냅' 버튼이 열 위치
+    description: "2027년 2월 27일 토요일 오후 1시 30분\n더컨벤션 송파문정 그랜드볼룸"
   }
 };

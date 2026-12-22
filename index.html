@@ -8,14 +8,13 @@
   <meta name="theme-color" content="#fbf9f3" />
   <meta property="og:title" content="김재현 ♥ 이지현 결혼합니다" />
   <meta property="og:description" content="2027년 2월 27일 토요일 오후 1시 30분 · 더컨벤션 송파문정" />
-  <meta property="og:image" content="https://gavi-jipsa.github.io/wedding/assets/img/og-1200x600.jpg" />
+  <meta property="og:image" content="https://gavi-jipsa.github.io/wedding/assets/img/og-bubble.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="600" />
-  <meta property="og:url" content="https://gavi-jipsa.github.io/wedding/" />
   <meta property="og:type" content="website" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" />  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" />  <link rel="stylesheet" href="style.css?v=1222b" />
 </head>
 <body>
 <main class="page">
@@ -59,12 +58,6 @@
     <div class="calendar rv" id="calendar"></div>
     <div class="dday rv">
       <p class="dday-text" id="ddayText"></p>
-      <div class="dday-clock" id="ddayClock">
-        <div><b id="cdD">0</b><span>일</span></div>
-        <div><b id="cdH">00</b><span>시간</span></div>
-        <div><b id="cdM">00</b><span>분</span></div>
-        <div><b id="cdS">00</b><span>초</span></div>
-      </div>
     </div>
   </section>
 
@@ -74,7 +67,11 @@
     <div class="orn rv"><i></i></div>
     <p class="venue-name rv" id="venueName"></p>
     <p class="venue-addr rv" id="venueAddr"></p>
-    <div class="map-card rv"><img id="mapImg" alt="약도" /></div>
+    <div class="map-card rv">
+      <div id="naverMap"></div>
+      <button class="map-guard" id="mapGuard" type="button"><span>눌러서 지도 움직이기</span></button>
+      <img id="mapImg" alt="약도" />
+    </div>
     <div class="btn-row rv">
       <!-- 앱 아이콘 모양 배지 (공식 아이콘 이미지가 있으면 assets/img/ 에 넣고 svg 대신 img 로 바꿔도 됨) -->
       <a class="btn map-btn" id="kakaoMapBtn" target="_blank" rel="noopener">
@@ -83,21 +80,6 @@
         <svg class="app-ico" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#03c75a"/><path d="M13 11h5.2l4 6.4V11H27v18h-5.2l-4-6.4V29H13Z" fill="#fff"/></svg>네이버지도</a>
     </div>
     <dl class="transport rv" id="transport"></dl>
-
-    <div class="weather rv" id="weather">
-      <div class="weather-head">
-        <b>예식일 날씨</b>
-        <small id="weatherMode">불러오는 중…</small>
-      </div>
-      <div class="weather-body">
-        <div class="weather-icon" id="weatherIcon"></div>
-        <div class="weather-main">
-          <div class="weather-temp" id="weatherTemp">—</div>
-          <div class="weather-desc" id="weatherDesc"></div>
-        </div>
-      </div>
-      <p class="weather-tip" id="weatherTip"></p>
-    </div>
   </section>
 
   <!-- 5. 앨범 (가로 스와이프) ============================== -->
@@ -120,14 +102,6 @@
     <div class="acc rv" data-side="bride"></div>
   </section>
 
-  <!-- 7. 하객 사진 공유 (링크는 config.js의 googlePhotosUrl) -->
-  <section class="sec" id="photoshare">
-    <h2 class="title rv">공유 앨범</h2>
-    <div class="orn rv"><i></i></div>
-    <p class="sub rv">여러분의 시선으로 담은 오늘의 순간을<br />공유 앨범에 올려주시면 오래 간직하겠습니다.</p>
-    <a class="btn btn-fill rv" id="googlePhotosBtn" target="_blank" rel="noopener">공유 앨범에 사진 올리기</a>
-  </section>
-
   <!-- 8. 맺음 ============================================= -->
   <footer class="sec light tone2 footer">
     <div class="thanks-photo rv"><img id="thanksPhoto" alt="" /></div>
@@ -138,7 +112,6 @@
       <button class="btn btn-fill" id="kakaoShareBtn" hidden>카카오톡으로 전하기</button>
       <button class="btn" id="copyLinkBtn">청첩장 주소 복사</button>
     </div>
-    <p class="copy">2027. 2. 27</p>
   </footer>
 </main>
 
@@ -151,8 +124,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=1222b"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=1222b"></script>
 </body>
 </html>

@@ -126,20 +126,15 @@ function initCalendar() {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const dday = Math.round((new Date(y, m, d) - today) / 86400000);
     if (diff > 0) {
-      $("#cdD").textContent = Math.floor(diff / 86400000);
-      $("#cdH").textContent = pad(Math.floor(diff / 3600000) % 24);
-      $("#cdM").textContent = pad(Math.floor(diff / 60000) % 60);
-      $("#cdS").textContent = pad(Math.floor(diff / 1000) % 60);
       $("#ddayText").innerHTML = dday > 0
         ? `${esc(C.groom.name)} · ${esc(C.bride.name)}의 결혼식까지 <b>${dday}</b>일`
         : `바로 오늘, 결혼합니다`;
     } else {
-      $("#ddayClock").style.display = "none";
       $("#ddayText").textContent = "저희 결혼합니다. 함께해 주셔서 감사합니다.";
     }
   };
   tick();
-  setInterval(tick, 1000);
+  setInterval(tick, 60000);
 }
 
 /* ---------- 4. gallery : 가로 스와이프 + 크게 보기(핀치 줌) ---------- */
@@ -355,87 +350,61 @@ const MAP_SVG = `
   <text x="36" y="274" text-anchor="middle" font-size="8.5" fill="#2b241b" font-family="Georgia,serif">N</text>
 </svg>`;
 
+/* 네이버 지도 — 키가 없거나 못 불러오면 약도 이미지로 대신 표시 */
+function initMap(v) {
+  const card = $(".map-card"), box = $("#naverMap"), guard = $("#mapGuard"), img = $("#mapImg");
+  let failed = false;
+  const fallback = () => {
+    if (failed) return;
+    failed = true;
+    card.classList.remove("live");
+    img.onerror = () => { img.outerHTML = MAP_SVG; };
+    img.src = C.mapImage;
+  };
+  if (!v.naverMapKey) return fallback();
+
+  const draw = () => {
+    if (failed) return;
+    clearTimeout(timer);
+    const N = window.naver.maps, pos = new N.LatLng(v.lat, v.lng);
+    const map = new N.Map(box, { center: pos, zoom: 16, minZoom: 10, scaleControl: false, mapDataControl: false });
+    new N.Marker({
+      position: pos, map, title: v.name,
+      icon: { content: `<div class="map-pin"><b>${esc(v.name)}</b><i></i></div>`, anchor: new N.Point(0, 0) }
+    });
+    // 스크롤하다 지도가 움직이지 않도록 덮어두고, 누르면 풀림 / 화면에서 벗어나면 다시 잠김
+    guard.addEventListener("click", () => card.classList.add("free"));
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) card.classList.remove("free"); }).observe(card);
+  };
+  let timer;
+  window.navermap_authFailure = fallback;
+  window.__naverMapReady = () => { try { draw(); } catch { fallback(); } };
+
+  card.classList.add("live");
+  // 지도 근처까지 내려왔을 때만 불러옴
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    const s = document.createElement("script");
+    s.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(v.naverMapKey)}&callback=__naverMapReady`;
+    s.onerror = fallback;
+    timer = setTimeout(fallback, 10000);
+    document.head.appendChild(s);
+  }, { rootMargin: "800px" });
+  io.observe(card);
+}
+
 function initLocation() {
   const v = C.venue;
   $("#venueName").textContent = [v.name, v.floor, v.hall].filter(Boolean).join(" ");
   $("#venueAddr").innerHTML = `${esc(v.address)}<br />${esc(v.building)} · <a href="tel:${esc(v.tel.replace(/\D/g, ""))}">${esc(v.tel)}</a>`;
   $("#kakaoMapBtn").href = v.kakaoMap;
   $("#naverMapBtn").href = v.naverMap;
-  const map = $("#mapImg");
-  map.onerror = () => { map.outerHTML = MAP_SVG; };
-  map.src = C.mapImage;
+  initMap(v);
   // 버스처럼 노선이 여러 줄이면 '간선 | 번호들' 표로 정렬
   const busRows = (lines) => lines ? `<span class="bus">${lines.map(([k, nums]) => `<b>${esc(k)}</b><span>${esc(nums)}</span>`).join("")}</span>` : "";
   $("#transport").innerHTML = v.transport
     .map((t) => `<div><dt>${esc(t.label)}</dt><dd>${esc(t.text)}${busRows(t.lines)}${t.note ? `<small class="t-note">${esc(t.note)}</small>` : ""}</dd></div>`).join("");
-  initWeather();
-}
-
-const W_ICON = {
-  sun: `<circle cx="32" cy="32" r="11"/><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/>`,
-  partly: `<circle cx="23" cy="23" r="8"/><path d="M23 7v4M7 23h4M11.500 11.500l3 3M34.500 11.500l-3 3"/><path d="M24 48h22a9 9 0 0 0 0-18 12 12 0 0 0-23 3 7.500 7.500 0 0 0 1 15z"/>`,
-  cloud: `<path d="M20 46h26a10 10 0 0 0 0-20 14 14 0 0 0-27 4 8 8 0 0 0 1 16z"/>`,
-  rain: `<path d="M20 38h26a10 10 0 0 0 0-20 14 14 0 0 0-27 4 8 8 0 0 0 1 16z"/><path d="M24 45l-3 8M33 45l-3 8M42 45l-3 8"/>`,
-  snow: `<path d="M20 36h26a10 10 0 0 0 0-20 14 14 0 0 0-27 4 8 8 0 0 0 1 16z"/><path d="M23 46v.01M33 44v.01M43 46v.01M28 53v.01M38 53v.01" stroke-width="3.500"/>`,
-  fog: `<path d="M20 34h26a10 10 0 0 0 0-20 14 14 0 0 0-27 4 8 8 0 0 0 1 16z"/><path d="M14 42h36M18 49h28"/>`
-};
-const icon = (k) => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${W_ICON[k]}</svg>`;
-
-// WMO weather code → [아이콘, 설명, 비/눈 여부]
-function wmo(code) {
-  if (code === 0) return ["sun", "맑음"];
-  if (code <= 2) return ["partly", "구름 조금"];
-  if (code === 3) return ["cloud", "흐림"];
-  if (code <= 48) return ["fog", "안개"];
-  if (code <= 67) return ["rain", "비", "rain"];
-  if (code <= 77) return ["snow", "눈", "snow"];
-  if (code <= 82) return ["rain", "소나기", "rain"];
-  if (code <= 86) return ["snow", "눈", "snow"];
-  return ["rain", "뇌우", "rain"];
-}
-// 서울 월별 평년 기온(대략) [최고, 최저]
-const CLIMATE = { 1: [2, -6], 2: [5, -3], 3: [11, 2], 4: [18, 8], 5: [24, 13], 6: [28, 18], 7: [29, 22], 8: [30, 23], 9: [26, 17], 10: [20, 10], 11: [12, 3], 12: [4, -3] };
-
-async function initWeather() {
-  const days = Math.ceil((WEDDING_DATE - new Date()) / 86400000);
-  const month = WEDDING_DATE.getMonth() + 1;
-  const ymd = `${WEDDING_DATE.getFullYear()}-${pad(month)}-${pad(WEDDING_DATE.getDate())}`;
-  const temp = (lo, hi) => `${lo}°<small>/</small>${hi}°`;
-  const tipFor = (lo, kind) =>
-    kind === "rain" ? "비 소식이 있어요. 우산을 챙겨 오시면 좋겠습니다."
-    : kind === "snow" ? "눈 소식이 있어요. 오시는 길 미끄러우니 조심히 오세요."
-    : lo <= 0 ? "아침저녁으로 쌀쌀합니다. 따뜻한 외투를 준비해 주세요."
-    : lo <= 10 ? "일교차가 있으니 가벼운 겉옷을 챙겨 주세요."
-    : "야외 이동하기 좋은 날씨예요.";
-
-  const showClimate = () => {
-    const [hi, lo] = CLIMATE[month];
-    $("#weatherMode").textContent = `${month}월 서울 평년 기온`;
-    $("#weatherIcon").innerHTML = icon(lo <= 0 ? "snow" : "partly");
-    $("#weatherTemp").innerHTML = temp(lo, hi);
-    $("#weatherDesc").textContent = "최저 / 최고 · 예년 이맘때 기준";
-    $("#weatherTip").textContent = `${tipFor(lo)} 예식 16일 전부터는 실제 예보로 바뀝니다.`;
-  };
-
-  if (days < 0 || days > 16) return showClimate();
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${C.venue.lat}&longitude=${C.venue.lng}` +
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m` +
-      `&timezone=Asia%2FSeoul&start_date=${ymd}&end_date=${ymd}`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json(), d = j.daily;
-    const [ic, desc, kind] = wmo(d.weather_code[0]);
-    const lo = Math.round(d.temperature_2m_min[0]), hi = Math.round(d.temperature_2m_max[0]);
-    const at = j.hourly?.temperature_2m?.[WEDDING_DATE.getHours()];
-    $("#weatherMode").textContent = "예식 당일 예보";
-    $("#weatherIcon").innerHTML = icon(ic);
-    $("#weatherTemp").innerHTML = temp(lo, hi);
-    $("#weatherDesc").textContent = `${desc} · 강수확률 ${d.precipitation_probability_max[0] ?? "-"}%` + (at != null ? ` · 예식 시간 ${Math.round(at)}°` : "");
-    $("#weatherTip").textContent = tipFor(lo, kind);
-  } catch {
-    showClimate();
-  }
 }
 
 /* ---------- 6. accounts ---------- */
@@ -449,15 +418,15 @@ function initAccounts() {
       <button class="acc-toggle">${side === "groom" ? "신랑측" : "신부측"} <span class="chev"></span></button>
       <div class="acc-body"><div>
         ${C.accounts[side].map((p) => {
-          const tel = esc(p.tel.replace(/\D/g, "")), num = esc(p.account.replace(/\D/g, ""));
+          const tel = esc((p.tel || "").replace(/\D/g, "")), num = esc(p.account.replace(/\D/g, ""));
           return `
           <div class="person">
             <div class="person-top">
               <div class="person-name"><small>${esc(p.role)}</small>${esc(p.name)}</div>
-              <div class="person-icons">
+              ${tel ? `<div class="person-icons">
                 <a class="icon-btn" href="tel:${tel}" aria-label="${esc(p.name)}에게 전화">${ICON_TEL}</a>
                 <a class="icon-btn" href="sms:${tel}" aria-label="${esc(p.name)}에게 문자">${ICON_SMS}</a>
-              </div>
+              </div>` : ""}
             </div>
             <div class="person-acc">
               <div><span>${esc(p.bank)}</span><b class="num">${esc(p.account)}</b></div>
@@ -476,17 +445,13 @@ function initAccounts() {
   });
 }
 
-/* ---------- 7. photo share ---------- */
-function initPhotoShare() {
+/* ---------- 7. thanks photo ---------- */
+function initThanks() {
   // 맨 아래 '감사합니다' 위 작은 사진
   const tp = $("#thanksPhoto");
   tp.onerror = () => tp.parentElement.classList.add("empty");
   tp.src = C.thanksPhoto;
 
-  // 하객 공유 앨범 — 링크를 아직 안 넣었으면 안내만 띄움
-  const btn = $("#googlePhotosBtn");
-  if (C.googlePhotosUrl) btn.href = C.googlePhotosUrl;
-  else btn.addEventListener("click", (e) => { e.preventDefault(); toast("공유 앨범은 예식 즈음에 열립니다"); });
 }
 
 /* ---------- 9. footer ---------- */
@@ -510,8 +475,7 @@ function initShare() {
         link: { mobileWebUrl: pageUrl, webUrl: pageUrl }
       },
       buttons: [
-        { title: "청첩장 보기", link: { mobileWebUrl: pageUrl, webUrl: pageUrl } },
-        { title: "게스트스냅", link: { mobileWebUrl: pageUrl + k.snapButtonPath, webUrl: pageUrl + k.snapButtonPath } }
+        { title: "청첩장 보기", link: { mobileWebUrl: pageUrl, webUrl: pageUrl } }
       ]
     });
   });
@@ -532,6 +496,6 @@ initCalendar();
 initGallery();
 initLocation();
 initAccounts();
-initPhotoShare();
+initThanks();
 initShare();
 initReveal();

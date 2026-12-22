@@ -182,7 +182,19 @@ a { color: inherit; text-decoration: none; }
 .venue-addr { color: var(--muted); font-size: 14.5px; margin-top: 6px; line-height: 1.8; }
 .venue-addr a { border-bottom: 1px solid var(--line); }
 .map-card { margin-top: 28px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
-.map-card img { width: 100%; }
+.map-card > img { width: 100%; }
+/* 네이버 지도 (.live = 지도 표시 / .free = 잠금 풀려 움직일 수 있음) */
+.map-card { position: relative; }
+#naverMap, .map-guard { display: none; }
+.map-card.live #naverMap { display: block; width: 100%; height: 300px; background: var(--card); }
+.map-card.live > img { display: none; }
+#naverMap img { max-width: none; }
+.map-card.live .map-guard { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; background: none; border: 0; cursor: pointer; touch-action: pan-y; }
+.map-card.free .map-guard { display: none; }
+.map-guard span { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(47,42,34,.72); color: #fbf9f3; font-size: 12.5px; }
+.map-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.map-pin b { padding: 8px 14px; border-radius: 999px; background: #6b7a5c; color: #fff; font-size: 13.5px; font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.map-pin i { display: block; width: 16px; height: 10px; margin-top: -1px; background: #6b7a5c; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .transport { margin-top: 38px; text-align: left; border-top: 1px solid var(--line); }
 .transport div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 18px 2px; border-bottom: 1px solid var(--line); }
 .transport dt { font-weight: 600; font-size: 14.5px; color: var(--accent); }
@@ -255,7 +267,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- 8. 맺음 ---------- */
 .footer { padding-bottom: 60px; }
-.thanks-photo { width: 100%; margin: 0 auto; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 3px; background: var(--card); position: relative; }
+/* 감사합니다 사진 — 섹션 좌우 여백을 넘어 화면 폭 꽉 차게 */
+.thanks-photo { margin: 0 calc(-1 * clamp(22px, 7vw, 28px)); aspect-ratio: 3 / 2; overflow: hidden; background: var(--card); position: relative; }
 .thanks-photo img { width: 100%; height: 100%; object-fit: cover; }
 .thanks-photo.empty img { display: none; }
 .thanks-photo.empty::after { content: "사진"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; letter-spacing: .4em; text-indent: .4em; color: var(--muted); }
